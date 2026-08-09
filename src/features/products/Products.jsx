@@ -2,7 +2,7 @@ function ProductsPage() {
   return (
     <div>
       <h1>Məhsullar</h1>
-      <p>(bura qorunan səhifədir — yalnız login olanlar görə bilər)</p>
+      <p>(Bura qorunan səhifədir və yalnız login olanlar görə bilər!)</p>
     </div>
   );
 }
