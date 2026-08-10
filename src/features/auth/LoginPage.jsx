@@ -2,9 +2,25 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
+function validateEmail(email) {
+  if (!email) return "Email tələb olunur";
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) return "Email formatı düzgün deyil";
+  return "";
+}
+
+function validatePassword(password) {
+  if (!password) return "Şifrə tələb olunur";
+  if (password.length < 6) return "Şifrə ən az 6 simvol olmalıdır";
+  return "";
+}
+
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({ email: "", password: "" });
+  const [touched, setTouched] = useState({ email: false, password: false });
+
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -15,8 +31,29 @@ function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
+  function handleBlur(field) {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+    if (field === "email") {
+      setErrors((prev) => ({ ...prev, email: validateEmail(email) }));
+    }
+    if (field === "password") {
+      setErrors((prev) => ({ ...prev, password: validatePassword(password) }));
+    }
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
+    const emailError = validateEmail(email);
+    const passwordError = validatePassword(password);
+
+    setErrors({ email: emailError, password: passwordError });
+    setTouched({ email: true, password: true });
+
+    if (emailError || passwordError) {
+      return;
+    }
+
     login(email, password);
     const redirectTo = location.state?.from || "/";
     navigate(redirectTo, { replace: true });
@@ -25,15 +62,18 @@ function LoginPage() {
   return (
     <div>
       <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div>
           <label>Email:</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            required
+            onBlur={() => handleBlur("email")}
           />
+          {touched.email && errors.email && (
+            <p style={{ color: "red", margin: "4px 0" }}>{errors.email}</p>
+          )}
         </div>
 
         <div>
@@ -42,8 +82,11 @@ function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required
+            onBlur={() => handleBlur("password")}
           />
+          {touched.password && errors.password && (
+            <p style={{ color: "red", margin: "4px 0" }}>{errors.password}</p>
+          )}           
         </div>
 
         <button type="submit">Giriş et</button>
