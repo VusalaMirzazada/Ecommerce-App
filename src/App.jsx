@@ -4,6 +4,7 @@ import ProtectedRoute from "./features/auth/ProtectedRoute";
 import LoginPage from "./features/auth/LoginPage";
 import Products from "./features/products/Products";
 import CartPage from "./features/cart/CartPage";
+import { CartProvider } from "./features/cart/CartContext";
 
 function Navigation() {
   const { isAuthenticated, logout } = useAuth();
@@ -26,31 +27,33 @@ function Navigation() {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Navigation />
+      <CartProvider>
+        <BrowserRouter>
+          <Navigation />
 
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
 
-          <Route
+            <Route
             path="/"
             element={
               <ProtectedRoute>
                 <Products />
               </ProtectedRoute>
-            }
-          />
+             }
+             />
 
-          <Route
-            path="/cart"
-            element={
-              <ProtectedRoute>
-                <CartPage />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </BrowserRouter>
+              <Route
+              path="/cart"
+              element={
+                <ProtectedRoute>
+                  <CartPage />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>  
     </AuthProvider>
   );
 }
