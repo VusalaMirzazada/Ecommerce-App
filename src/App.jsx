@@ -5,6 +5,7 @@ import LoginPage from "./features/auth/LoginPage";
 import Products from "./features/products/Products";
 import CartPage from "./features/cart/CartPage";
 import { CartProvider } from "./features/cart/CartContext";
+import AdminPage from "./features/products/AdminPage";
 
 function Navigation() {
   const { isAuthenticated, logout } = useAuth();
@@ -14,6 +15,8 @@ function Navigation() {
       <Link to="/">Məhsullar</Link>
       {" | "}
       <Link to="/cart">Səbət</Link>
+      {" | "}
+      <Link to="/admin">Admin</Link>
       {" | "}
       {isAuthenticated ? (
         <button onClick={logout}>Çıxış</button>
@@ -48,6 +51,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <CartPage />
+                </ProtectedRoute>
+              }
+            />
+              <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminPage />
                 </ProtectedRoute>
               }
             />
