@@ -6,6 +6,7 @@ import Products from "./features/products/Products";
 import CartPage from "./features/cart/CartPage";
 import { CartProvider } from "./features/cart/CartContext";
 import AdminPage from "./features/products/AdminPage";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function Navigation() {
   const { isAuthenticated, logout } = useAuth();
@@ -34,37 +35,40 @@ function App() {
         <BrowserRouter>
           <Navigation />
 
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-
-            <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Products />
-              </ProtectedRoute>
-             }
-             />
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
 
               <Route
-              path="/cart"
-              element={
-                <ProtectedRoute>
-                  <CartPage />
-                </ProtectedRoute>
-              }
-            />
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <Products />
+                  </ProtectedRoute>
+                }
+              />
+
               <Route
-              path="/admin"
-              element={
-                <ProtectedRoute>
-                  <AdminPage />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
+                path="/cart"
+                element={
+                  <ProtectedRoute>
+                    <CartPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminPage />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </ErrorBoundary>
         </BrowserRouter>
-      </CartProvider>  
+      </CartProvider>
     </AuthProvider>
   );
 }

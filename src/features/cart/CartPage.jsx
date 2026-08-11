@@ -18,7 +18,7 @@ function CartPage() {
       <ul>
         {items.map((item) => (
           <li key={item.id}>
-            {item.name} — {item.price} AZN x{" "}
+            {item.name} - {item.price} AZN x{" "}
             <input
               type="number"
               min="1"

@@ -6,11 +6,6 @@
       "price": 1200
     },
     {
-      "id": "2",
-      "name": "Qulaqlıq",
-      "price": 80
-    },
-    {
       "id": "3",
       "name": "Siçan",
       "price": 25
@@ -18,13 +13,17 @@
     {
       "id": "4",
       "name": "Klaviatura",
-      "price": 45
+      "price": 40
     },
     {
       "name": "Telefon",
       "price": 4000,
       "id": "K_Aqzrz6ARE"
+    },
+    {
+      "name": "Kompüter",
+      "price": 3800,
+      "id": "WeMi-Lb431k"
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

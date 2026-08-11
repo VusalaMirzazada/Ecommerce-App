@@ -56,7 +56,6 @@ function cartReducer(state, action) {
 export function CartProvider({ children }) {
   const [state, dispatch] = useReducer(cartReducer, undefined, getInitialCart);
 
-  // items dəyişən kimi, localStorage-a yazırıq
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(state.items));
   }, [state.items]);

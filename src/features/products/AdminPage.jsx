@@ -34,7 +34,7 @@ function AdminPage() {
 
   return (
     <div>
-      <h1>Admin — Məhsul idarəetməsi</h1>
+      <h1>Admin -- Məhsul idarəetməsi</h1>
       {error && <p style={{ color: "red" }}>{error}</p>}
 
       <form onSubmit={handleAdd}>
