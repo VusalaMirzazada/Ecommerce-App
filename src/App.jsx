@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import "./App.css";
+import { BrowserRouter, Routes, Route, Link, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import ProtectedRoute from "./features/auth/ProtectedRoute";
 import LoginPage from "./features/auth/LoginPage";
@@ -10,20 +11,26 @@ import ErrorBoundary from "./components/ErrorBoundary";
 
 function Navigation() {
   const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
-    <nav>
-      <Link to="/">Məhsullar</Link>
-      {" | "}
-      <Link to="/cart">Səbət</Link>
-      {" | "}
-      <Link to="/admin">Admin</Link>
-      {" | "}
-      {isAuthenticated ? (
-        <button onClick={logout}>Çıxış</button>
-      ) : (
-        <Link to="/login">Giriş</Link>
-      )}
+    <nav className="navbar">
+      <div className="navbar__brand">🛒 Shop</div>
+      <div className="navbar__links">
+        <Link to="/">Məhsullar</Link>
+        <Link to="/admin">Admin</Link>
+        <Link to="/cart">Səbət</Link>
+        {isAuthenticated ? (
+          <button className="navbar__logout" onClick={handleLogout}>Çıxış</button>
+        ) : (
+          <Link to="/login">Giriş</Link>
+        )}
+      </div>
     </nav>
   );
 }

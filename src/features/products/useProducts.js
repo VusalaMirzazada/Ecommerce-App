@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 
 const API_URL = "http://localhost:3001/products";
 
@@ -7,20 +9,49 @@ export function useProducts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const { isTokenValid, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function checkTokenOrRedirect() {
+    if (!isTokenValid()) {
+      logout();
+      navigate("/login", { replace: true });
+      return false;
+    }
+    return true;
+  }
+
   useEffect(() => {
+    if (!checkTokenOrRedirect()) return;
+
     fetch(API_URL)
-      .then((res) => res.json())
+      .then((res) => {
+        if (res.status === 401) {
+          throw new Error("UNAUTHORIZED");
+        }
+        if (!res.ok) {
+          throw new Error("Məhsullar yüklənə bilmədi!");
+        }
+        return res.json();
+      })
       .then((data) => {
         setProducts(data);
         setLoading(false);
       })
-      .catch(() => {
-        setError("Məhsullar yüklənə bilmədi.");
+      .catch((err) => {
+        if (err.message === "UNAUTHORIZED") {
+          logout();
+          navigate("/login", { replace: true });
+          return;
+        }
+        setError("Məhsullar yüklənə bilmədi!");
         setLoading(false);
       });
   }, []);
 
   function addProduct(name, price) {
+    if (!checkTokenOrRedirect()) return;
+
     const tempId = "temp-" + Date.now();
     const newProduct = { id: tempId, name, price: Number(price) };
 
@@ -31,7 +62,12 @@ export function useProducts() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, price: Number(price) }),
     })
-      .then((res) => res.json())
+      .then((res) => {
+      if (!res.ok) {
+        throw new Error("Məhsul əlavə edilə bilmədi!");
+      }
+      return res.json();
+      })
       .then((savedProduct) => {
         setProducts((prev) =>
           prev.map((p) => (p.id === tempId ? savedProduct : p))
@@ -39,21 +75,30 @@ export function useProducts() {
       })
       .catch(() => {
         setProducts((prev) => prev.filter((p) => p.id !== tempId));
-        setError("Məhsul əlavə edilə bilmədi.");
+        setError("Məhsul əlavə edilə bilmədi!");
       });
   }
 
   function deleteProduct(id) {
+    if (!checkTokenOrRedirect()) return;
+
     const previousProducts = products;
     setProducts((prev) => prev.filter((p) => p.id !== id));
 
-    fetch(`${API_URL}/${id}`, { method: "DELETE" }).catch(() => {
+    fetch(`${API_URL}/${id}`, { method: "DELETE" })
+      .then((res) => {
+      if (!res.ok) {
+        throw new Error("Delete failed");
+      }
+  }).catch(() => {
       setProducts(previousProducts);
-      setError("Məhsul silinə bilmədi.");
+      setError("Məhsul silinə bilmədi!");
     });
   }
 
   function updateProduct(id, name, price) {
+    if (!checkTokenOrRedirect()) return;
+
     const previousProducts = products;
     const updatedProduct = { id, name, price: Number(price) };
 
@@ -63,9 +108,14 @@ export function useProducts() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updatedProduct),
+    })   
+    .then((res) => {
+    if (!res.ok) {
+      throw new Error("Update failed");
+    }
     }).catch(() => {
       setProducts(previousProducts);
-      setError("Məhsul yenilənə bilmədi.");
+      setError("Məhsul yenilənə bilmədi!");
     });
   }
 

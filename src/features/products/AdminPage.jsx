@@ -6,7 +6,6 @@ function AdminPage() {
 
   const [newName, setNewName] = useState("");
   const [newPrice, setNewPrice] = useState("");
-
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editPrice, setEditPrice] = useState("");
@@ -30,54 +29,55 @@ function AdminPage() {
     setEditingId(null);
   }
 
-  if (loading) return <p>Yüklənir...</p>;
+if (loading) return <p className="state-message">Yüklənir...</p>;
 
-  return (
-    <div>
-      <h1>Admin -- Məhsul idarəetməsi</h1>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+return (
+  <div className="page">
+    <h1>Admin -- Məhsul idarəetməsi</h1>
+    {error && <p className="field-error">{error}</p>}
 
-      <form onSubmit={handleAdd}>
-        <input
-          placeholder="Məhsul adı"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <input
-          placeholder="Qiymət"
-          type="number"
-          value={newPrice}
-          onChange={(e) => setNewPrice(e.target.value)}
-        />
-        <button type="submit">Məhsul əlavə et</button>
-      </form>
+    <form className="inline-form" onSubmit={handleAdd}>
+      <input
+        placeholder="Məhsul adı"
+        value={newName}
+        onChange={(e) => setNewName(e.target.value)}
+      />
+      <input
+        placeholder="Qiymət"
+        type="number"
+        value={newPrice}
+        onChange={(e) => setNewPrice(e.target.value)}
+      />
+      <button type="submit" className="btn btn--primary">Əlavə et</button>
+    </form>
 
-      <ul>
-        {products.map((product) => (
-          <li key={product.id}>
-            {editingId === product.id ? (
-              <>
-                <input value={editName} onChange={(e) => setEditName(e.target.value)} />
-                <input
-                  type="number"
-                  value={editPrice}
-                  onChange={(e) => setEditPrice(e.target.value)}
-                />
-                <button onClick={() => saveEdit(product.id)}>Yadda saxla</button>
-                <button onClick={() => setEditingId(null)}>Ləğv et</button>
-              </>
-            ) : (
-              <>
-                {product.name} - {product.price} AZN
-                <button onClick={() => startEdit(product)}>Redaktə et</button>
-                <button onClick={() => deleteProduct(product.id)}>Sil</button>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+    <div className="admin-list">
+      {products.map((product) => (
+        <div className="admin-row" key={product.id}>
+          {editingId === product.id ? (
+            <>
+              <input value={editName} onChange={(e) => setEditName(e.target.value)} />
+              <input
+                type="number"
+                value={editPrice}
+                onChange={(e) => setEditPrice(e.target.value)}
+              />
+              <button className="btn btn--primary" onClick={() => saveEdit(product.id)}>Yadda saxla</button>
+              <button className="btn" onClick={() => setEditingId(null)}>Ləğv et</button>
+            </>
+          ) : (
+            <>
+              <span className="admin-row__name">{product.name}</span>
+              <span className="admin-row__price">{product.price} AZN</span>
+              <button className="btn" onClick={() => startEdit(product)}>Redaktə et</button>
+              <button className="btn btn--danger" onClick={() => deleteProduct(product.id)}>Sil</button>
+            </>
+          )}
+        </div>
+      ))}
     </div>
-  );
+  </div>
+);
 }
 
 export default AdminPage;

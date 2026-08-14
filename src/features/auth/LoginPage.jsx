@@ -59,40 +59,40 @@ function LoginPage() {
     navigate(redirectTo, { replace: true });
   }
 
-  return (
-    <div>
+return (
+  <div className="auth-page">
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <h1>Login</h1>
-      <form onSubmit={handleSubmit} noValidate>
-        <div>
-          <label>Email:</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onBlur={() => handleBlur("email")}
-          />
-          {touched.email && errors.email && (
-            <p style={{ color: "red", margin: "4px 0" }}>{errors.email}</p>
-          )}
-        </div>
+      <div className="form-field">
+        <label>Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => handleBlur("email")}
+        />
+        {touched.email && errors.email && (
+          <p className="field-error">{errors.email}</p>
+        )}
+      </div>
 
-        <div>
-          <label>Şifrə:</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onBlur={() => handleBlur("password")}
-          />
-          {touched.password && errors.password && (
-            <p style={{ color: "red", margin: "4px 0" }}>{errors.password}</p>
-          )}           
-        </div>
+      <div className="form-field">
+        <label>Şifrə</label>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onBlur={() => handleBlur("password")}
+        />
+        {touched.password && errors.password && (
+          <p className="field-error">{errors.password}</p>
+        )}
+      </div>
 
-        <button type="submit">Giriş et</button>
-      </form>
-    </div>
-  );
+      <button type="submit" className="btn btn--primary">Giriş et</button>
+    </form>
+  </div>
+);
 }
 
 export default LoginPage;
