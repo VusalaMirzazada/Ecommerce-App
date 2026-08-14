@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
-const API_URL = "http://localhost:3001/products";
+const API_URL = "http://ecommerse-app-vfmw.onrender.com/products";
 
 export function useProducts() {
   const [products, setProducts] = useState([]);
