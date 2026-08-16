@@ -1,19 +1,7 @@
 import { useCart } from "./CartContext";
-import { useEffect } from "react";
 
 function CartPage() {
-  const { items, removeItem, updateQuantity, clearCart, totalPrice, totalItems } = useCart();
-
-  useEffect(() => {
-    function handleKeyPress(e) {
-      if (e.key === "c") {
-        console.log("Səbətdəki məhsul sayı:", totalItems);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyPress);
-    return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [totalItems]);
+  const { items, removeItem, updateQuantity, clearCart, totalPrice } = useCart();
 
   if (items.length === 0) {
     return (

@@ -1,5 +1,5 @@
 import { useCart } from "../cart/CartContext";
-import { useProducts } from "./useProducts";
+import { useProducts } from "./ProductsContext";
 
 function Products() {
   const { addItem } = useCart();

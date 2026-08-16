@@ -54,45 +54,51 @@ function LoginPage() {
       return;
     }
 
-    login(email, password);
+    const result = login(email, password);
+
+    if (!result.success) {
+      setErrors((prev) => ({ ...prev, password: result.error }));
+      return;
+    }
+
     const redirectTo = location.state?.from || "/";
     navigate(redirectTo, { replace: true });
   }
 
-return (
-  <div className="auth-page">
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
-      <h1>Login</h1>
-      <div className="form-field">
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={() => handleBlur("email")}
-        />
-        {touched.email && errors.email && (
-          <p className="field-error">{errors.email}</p>
-        )}
-      </div>
+  return (
+    <div className="auth-page">
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <h1>Login</h1>
+        <div className="form-field">
+          <label>Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => handleBlur("email")}
+          />
+          {touched.email && errors.email && (
+            <p className="field-error">{errors.email}</p>
+          )}
+        </div>
 
-      <div className="form-field">
-        <label>Şifrə</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={() => handleBlur("password")}
-        />
-        {touched.password && errors.password && (
-          <p className="field-error">{errors.password}</p>
-        )}
-      </div>
+        <div className="form-field">
+          <label>Şifrə</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => handleBlur("password")}
+          />
+          {touched.password && errors.password && (
+            <p className="field-error">{errors.password}</p>
+          )}
+        </div>
 
-      <button type="submit" className="btn btn--primary">Giriş et</button>
-    </form>
-  </div>
-);
+        <button type="submit" className="btn btn--primary">Giriş et</button>
+      </form>
+    </div>
+  );
 }
 
 export default LoginPage;

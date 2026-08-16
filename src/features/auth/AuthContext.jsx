@@ -25,18 +25,42 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  function login(email, password) {
+  useEffect(() => {
+  if (!user) return;
 
-    const fakeToken = "mock-token-" + Date.now();
-    const userData = { email };
-    const expiresAt = Date.now() + TOKEN_LIFETIME_MS;
+  const expiresAt = Number(localStorage.getItem("tokenExpiresAt"));
+  const timeLeft = expiresAt - Date.now();
 
-    localStorage.setItem("token", fakeToken);
-    localStorage.setItem("user", JSON.stringify(userData));
-    localStorage.setItem("tokenExpiresAt", String(expiresAt));
-
-    setUser(userData);
+  if (timeLeft <= 0) {
+    logout();
+    return;
   }
+
+  const timerId = setTimeout(() => {
+    logout();
+  }, timeLeft);
+
+  return () => clearTimeout(timerId);
+}, [user]);
+
+const MOCK_USER = { email: "test@test.com", password: "123456" };
+
+function login(email, password) {
+  if (email !== MOCK_USER.email || password !== MOCK_USER.password) {
+    return { success: false, error: "Email və ya şifrə səhvdir" };
+  }
+
+  const fakeToken = "mock-token-" + Date.now();
+  const userData = { email };
+  const expiresAt = Date.now() + TOKEN_LIFETIME_MS;
+
+  localStorage.setItem("token", fakeToken);
+  localStorage.setItem("user", JSON.stringify(userData));
+  localStorage.setItem("tokenExpiresAt", String(expiresAt));
+
+  setUser(userData);
+  return { success: true };
+}
 
   function logout() {
     localStorage.removeItem("token");

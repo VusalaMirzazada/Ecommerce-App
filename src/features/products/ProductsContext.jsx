@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
+const ProductsContext = createContext();
 const API_URL = "https://ecommerce-app-vfmw.onrender.com/products";
 
-export function useProducts() {
+export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,12 +27,8 @@ export function useProducts() {
 
     fetch(API_URL)
       .then((res) => {
-        if (res.status === 401) {
-          throw new Error("UNAUTHORIZED");
-        }
-        if (!res.ok) {
-          throw new Error("Məhsullar yüklənə bilmədi!");
-        }
+        if (res.status === 401) throw new Error("UNAUTHORIZED");
+        if (!res.ok) throw new Error("Məhsullar yüklənə bilmədi!");
         return res.json();
       })
       .then((data) => {
@@ -63,15 +60,11 @@ export function useProducts() {
       body: JSON.stringify({ name, price: Number(price) }),
     })
       .then((res) => {
-      if (!res.ok) {
-        throw new Error("Məhsul əlavə edilə bilmədi!");
-      }
-      return res.json();
+        if (!res.ok) throw new Error("Məhsul əlavə edilə bilmədi!");
+        return res.json();
       })
       .then((savedProduct) => {
-        setProducts((prev) =>
-          prev.map((p) => (p.id === tempId ? savedProduct : p))
-        );
+        setProducts((prev) => prev.map((p) => (p.id === tempId ? savedProduct : p)));
       })
       .catch(() => {
         setProducts((prev) => prev.filter((p) => p.id !== tempId));
@@ -87,13 +80,12 @@ export function useProducts() {
 
     fetch(`${API_URL}/${id}`, { method: "DELETE" })
       .then((res) => {
-      if (!res.ok) {
-        throw new Error("Delete failed");
-      }
-  }).catch(() => {
-      setProducts(previousProducts);
-      setError("Məhsul silinə bilmədi!");
-    });
+        if (!res.ok) throw new Error("Delete failed");
+      })
+      .catch(() => {
+        setProducts(previousProducts);
+        setError("Məhsul silinə bilmədi!");
+      });
   }
 
   function updateProduct(id, name, price) {
@@ -108,16 +100,21 @@ export function useProducts() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updatedProduct),
-    })   
-    .then((res) => {
-    if (!res.ok) {
-      throw new Error("Update failed");
-    }
-    }).catch(() => {
-      setProducts(previousProducts);
-      setError("Məhsul yenilənə bilmədi!");
-    });
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Update failed");
+      })
+      .catch(() => {
+        setProducts(previousProducts);
+        setError("Məhsul yenilənə bilmədi!");
+      });
   }
 
-  return { products, loading, error, addProduct, deleteProduct, updateProduct };
+  const value = { products, loading, error, addProduct, deleteProduct, updateProduct };
+
+  return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>;
+}
+
+export function useProducts() {
+  return useContext(ProductsContext);
 }

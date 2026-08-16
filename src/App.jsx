@@ -8,6 +8,8 @@ import CartPage from "./features/cart/CartPage";
 import { CartProvider } from "./features/cart/CartContext";
 import AdminPage from "./features/products/AdminPage";
 import ErrorBoundary from "./components/ErrorBoundary";
+import NotFoundPage from "./components/NotFoundPage";
+import { ProductsProvider } from "./features/products/ProductsContext";
 
 function Navigation() {
   const { isAuthenticated, logout } = useAuth();
@@ -40,40 +42,43 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
-          <Navigation />
+          <ProductsProvider>
+            <Navigation />
 
-          <ErrorBoundary>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
+            <ErrorBoundary>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
 
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Products />
-                  </ProtectedRoute>
-                }
-              />
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <Products />
+                    </ProtectedRoute>
+                  }
+                />
 
-              <Route
-                path="/cart"
-                element={
-                  <ProtectedRoute>
-                    <CartPage />
-                  </ProtectedRoute>
-                }
-              />
+                <Route
+                  path="/cart"
+                  element={
+                    <ProtectedRoute>
+                      <CartPage />
+                    </ProtectedRoute>
+                  }
+                />
 
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute>
-                    <AdminPage />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </ErrorBoundary>
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute>
+                      <AdminPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </ErrorBoundary>
+          </ProductsProvider>
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>
